@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sejarah Indonesia: Persiapan Kemerdekaan</title>
+
+    <!-- Font Awesome & Leaflet CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+
+    <style>
+        :root{
+            --merah:#e30a17;
+            --putih:#ffffff;
+            --krem:#f5f5dc;
+            --text:#2E2E2E;
+            --text-light:#5D5D5D;
+            --background:#f9f9f9;
+            --sidebar:#f0f0f0;
+            --card:#ffffff;
+            --border:#ddd;
+            --hover:#e9e9e9;
+            --kuning:#FFD700;
+        }
+        *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif}
+        body{background:var(--background);color:var(--text);display:flex;min-height:100vh;line-height:1.6}
+
+        /* Sidebar */
+        .sidebar{
+            width:260px;background:var(--sidebar);border-right:1px solid var(--border);
+            padding:20px 0;height:100vh;position:fixed;left:0;top:0;z-index:100;overflow-y:auto;
+        }
+        .logo{padding:0 20px 20px;border-bottom:1px solid var(--border);margin-bottom:20px;text-align:center}
+        .logo h1{color:var(--merah);font-size:1.4rem;display:flex;align-items:center;gap:10px;justify-content:center}
+        .logo i{font-size:1.6rem}
+
+        .sidebar-section{margin-bottom:22px}
+        .sidebar-section h3{padding:0 20px;margin-bottom:14px;color:var(--text-light);text-transform:uppercase;font-size:.85rem;letter-spacing:.5px}
+        .sidebar-nav{list-style:none;padding-left:0}
+        .sidebar-nav li{margin-bottom:6px}
+        .sidebar-nav a{
+            display:flex;align-items:center;padding:10px 20px;color:var(--text);text-decoration:none;border-left:3px solid transparent;transition:all .15s;
+        }
+        .sidebar-nav a:hover{background:var(--hover)}
+        .sidebar-nav a.active{background:rgba(227,10,23,0.08);color:var(--merah);border-left-color:var(--merah);font-weight:600}
+        .sidebar-nav i{width:24px;text-align:center;margin-right:12px;font-size:1.05rem}
+
+        /* Main */
+        .main-content{flex:1;margin-left:260px;padding:26px 32px}
+        .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px}
+        .page-title{font-size:1.6rem;color:var(--text);margin-bottom:4px}
+        .page-subtitle{color:var(--text-light);font-size:.95rem}
+
+        .search-box{position:relative;width:320px}
+        .search-box input{width:100%;padding:10px 12px 10px 38px;border:1px solid var(--border);border-radius:8px;font-size:.95rem;background:var(--putih)}
+        .search-box i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-light)}
+
+        /* Cards / content grid */
+        .content-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;margin-bottom:30px}
+        .content-card{background:var(--card);border-radius:12px;border:1px solid var(--border);overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,0.04)}
+        .card-header{padding:18px;background:linear-gradient(135deg,var(--merah),#b30810);color:#fff;position:relative}
+        .card-number{position:absolute;right:18px;top:10px;font-size:2.2rem;opacity:.12;font-weight:700}
+        .card-body{padding:18px}
+        .card-body h3{color:var(--merah);margin-bottom:10px}
+        .card-body p{color:var(--text-light);margin-bottom:12px}
+        .card-footer{padding:12px 18px;background:rgba(0,0,0,0.02);border-top:1px solid var(--border)}
+
+        .play-button{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(227,10,23,0.85);cursor:pointer}
+        .play-button i{color:#fff;font-size:18px}
+
+        .video-thumbnail{position:relative;border-radius:8px;overflow:hidden;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,0.12)}
+        .video-thumbnail img{width:100%;display:block;transition:transform .25s}
+        .video-thumbnail:hover img{transform:scale(1.05)}
+
+        .video-container{display:none;margin-top:12px;border-radius:8px;overflow:hidden;position:relative;padding-top:56.25%}
+        .video-container iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0}
+        .video-container.active{display:block}
+
+        .summary-button{display:inline-flex;align-items:center;padding:9px 12px;border-radius:6px;background:var(--kuning);border:none;cursor:pointer;font-weight:600}
+        .summary-button i{margin-right:8px}
+
+        /* Detail section */
+        .detail-section{background:var(--card);border-radius:12px;padding:22px;border:1px solid var(--border);margin-bottom:28px}
+        .detail-section h2{color:var(--merah);margin-bottom:12px}
+        .detail-content{display:none}
+        .detail-content.active{display:block;animation:fadeIn .35s ease}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+        .detail-content h3{color:var(--merah);margin:12px 0}
+        .detail-content p, .detail-content li{margin-bottom:10px;color:var(--text-light)}
+
+        /* Timeline */
+        .timeline{position:relative;padding:20px 0}
+        .timeline::after{content:'';position:absolute;width:6px;background:var(--merah);top:0;bottom:0;left:50%;transform:translateX(-50%)}
+        .timeline-item{position:relative;width:50%;padding:12px 24px}
+        .timeline-item:nth-child(odd){left:0}
+        .timeline-item:nth-child(even){left:50%}
+        .timeline-content{background:var(--putih);padding:14px;border-radius:8px;box-shadow:0 4px 8px rgba(0,0,0,0.08);cursor:pointer}
+        .timeline-date{font-weight:700;color:var(--merah);margin-bottom:6px}
+        .timeline-dot{position:absolute;width:20px;height:20px;border-radius:50%;background:var(--putih);border:4px solid var(--merah);top:18px;right:-10px;z-index:2}
+        .timeline-item:nth-child(even) .timeline-dot{left:-10px;right:auto}
+
+        @media(max-width:968px){
+            .timeline::after{left:31px}
+            .timeline-item{width:100%;padding-left:70px;padding-right:20px}
+            .timeline-item:nth-child(even){left:0}
+            .timeline-dot{left:21px;right:auto}
+        }
+
+        /* Anggota grid */
+        .anggota-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-top:12px}
+        .anggota-card{background:var(--putih);padding:16px;border-radius:10px;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,0.06)}
+        .anggota-avatar{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--merah),#b30810);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:1.6rem;font-weight:700}
+
+        /* FAQ */
+        .faq-search{position:relative;margin-bottom:14px}
+        .faq-search input{width:100%;padding:10px 12px 10px 38px;border-radius:8px;border:1px solid var(--border)}
+        .faq-search i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-light)}
+        .faq-item{border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:12px}
+        .faq-question{padding:12px;background:var(--putih);cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-weight:600}
+        .faq-answer{padding:0 12px;max-height:0;overflow:hidden;transition:max-height .3s ease,padding .25s ease}
+        .faq-item.active .faq-answer{padding:12px;max-height:400px}
+        .faq-question i{transition:transform .25s}
+
+        /* Map */
+        #history-map{height:420px;border-radius:8px;overflow:hidden;box-shadow:0 4px 8px rgba(0,0,0,0.08)}
+
+      /* Gallery */
+.galeri-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+}
+
+.galeri-grid img {
+    width: 100%;
+    height: 180px;              /* semua gambar seragam tingginya */
+    object-fit: cover;          /* crop otomatis biar proporsi tidak aneh */
+    border-radius: 8px;
+    cursor: pointer;
+    display: block;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    transition: transform .18s;
+}
+
+.galeri-grid img:hover {
+    transform: scale(1.05);
+}
+
+
+        /* Modal */
+        .modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:1000;align-items:center;justify-content:center;padding:20px}
+        .modal.active{display:flex}
+        .modal-content{background:var(--card);max-width:900px;width:100%;border-radius:12px;overflow:hidden;position:relative;box-shadow:0 20px 60px rgba(0,0,0,0.4)}
+        .modal-header{padding:18px;background:linear-gradient(135deg,var(--merah),#b30810);color:#fff}
+        .modal-body{padding:18px;max-height:70vh;overflow:auto}
+        .close-modal{position:absolute;right:14px;top:12px;font-size:22px;color:#fff;cursor:pointer;opacity:.95}
+        .img-large{width:100%;display:block;border-radius:6px}
+
+        /* Responsive adjustments */
+        @media(max-width:768px){
+            .sidebar{width:70px}
+            .sidebar .logo h1 span, .sidebar-section h3, .sidebar-nav a span{display:none}
+            .sidebar-nav a{justify-content:center;padding:14px 0}
+            .sidebar-nav i{margin-right:0}
+            .main-content{margin-left:70px;padding:18px}
+            .header{flex-direction:column;align-items:flex-start}
+            .search-box{width:100%;margin-top:12px}
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" aria-label="Sidebar navigasi">
+        <div class="logo" aria-hidden="true">
+            <h1><i class="fas fa-landmark"></i> <span>Sejarah ID</span></h1>
+        </div>
+
+        <div class="sidebar-section">
+            <h3>Topik Utama</h3>
+            <ul class="sidebar-nav" role="menu">
+                <li><a href="#" class="active" data-target="propaganda" role="menuitem"><i class="fas fa-flag"></i> <span>Propaganda Jepang</span></a></li>
+                <li><a href="#" data-target="sidang" role="menuitem"><i class="fas fa-users"></i> <span>Sidang BPUPKI & PPKI</span></a></li>
+                <li><a href="#" data-target="rengasdengklok" role="menuitem"><i class="fas fa-history"></i> <span>Rengasdengklok</span></a></li>
+                <li><a href="#" data-target="proklamasi" role="menuitem"><i class="fas fa-scroll"></i> <span>Naskah Proklamasi</span></a></li>
+                <li><a href="#" data-target="kemerdekaan" role="menuitem"><i class="fas fa-star"></i> <span>Arti Kemerdekaan</span></a></li>
+                <li><a href="#" data-target="timeline" role="menuitem"><i class="fas fa-stream"></i> <span>Timeline</span></a></li>
+                <li><a href="#" data-target="peta" role="menuitem"><i class="fas fa-map-marked-alt"></i> <span>Peta Sejarah</span></a></li>
+                <li><a href="#" data-target="galeri" role="menuitem"><i class="fas fa-images"></i> <span>Galeri Kemerdekaan</span></a></li>
+                <li><a href="#" data-target="anggota" role="menuitem"><i class="fas fa-user-friends"></i> <span>Anggota Tim</span></a></li>
+                <li><a href="#" data-target="faq" role="menuitem"><i class="fas fa-question-circle"></i> <span>Tanya Jawab</span></a></li>
+            </ul>
+        </div>
+
+        <div class="sidebar-section">
+            <h3>Resources</h3>
+            <ul class="sidebar-nav">
+                <li><a href="#"><i class="fas fa-book"></i> <span>Buku Panduan</span></a></li>
+                <li><a href="#"><i class="fas fa-video"></i> <span>Video Edukasi</span></a></li>
+                <li><a href="#"><i class="fas fa-file-pdf"></i> <span>Dokumen PDF</span></a></li>
+                <li><a href="#"><i class="fas fa-download"></i> <span>Download Materi</span></a></li>
+            </ul>
+        </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main-content">
+        <div class="header">
+            <div>
+                <h1 class="page-title">Materi Sejarah Indonesia</h1>
+                <p class="page-subtitle">Persiapan Menuju Kemerdekaan Republik Indonesia</p>
+            </div>
+
+            <div class="search-box" aria-hidden="false">
+                <i class="fas fa-search"></i>
+                <input id="globalSearch" type="text" placeholder="Cari materi sejarah..." />
+            </div>
+        </div>
+
+        <!-- Top content cards (ringkasan video semua) -->
+        <div class="content-grid">
+            <div class="content-card">
+                <div class="card-header">
+                    <h2>Propaganda Jepang</h2>
+                    <div class="card-number">1</div>
+                </div>
+                <div class="card-body">
+                    <p>Jepang menerapkan berbagai strategi propaganda saat menduduki Indonesia untuk mendapatkan dukungan rakyat dan sumber daya.</p>
+                    <ul>
+                        <li>Slogan "3A" dan konsep Hakko Ichiu.</li>
+                        <li>Pembentukan organisasi seperti PUTERA, Jawa Hokokai, Heiho, Romusha.</li>
+                        <li>Penggunaan media radio, surat kabar, dan pendidikan untuk menyebarkan propaganda.</li>
+                    </ul>
+
+                    <div class="video-thumbnail" data-video-id="J9zaZM8Ps8g" aria-label="Video Propaganda Jepang">
+                        <img src="https://img.youtube.com/vi/J9zaZM8Ps8g/maxresdefault.jpg" alt="Video Propaganda Jepang">
+                        <div class="play-button" title="Putar video"><i class="fas fa-play"></i></div>
+                    </div>
+                    <div class="video-container" aria-hidden="true"></div>
+
+                    <button class="summary-button" data-modal="modal1"><i class="fas fa-clipboard-list"></i> Ringkasan Video</button>
+                </div>
+                <div class="card-footer">
+                    <a href="#" class="read-more" data-target="propaganda">Pelajari lebih lanjut <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+
+            <div class="content-card">
+                <div class="card-header">
+                    <h2>Sidang BPUPKI & PPKI</h2>
+                    <div class="card-number">2</div>
+                </div>
+                <div class="card-body">
+                    <p>Sidang-sidang yang merumuskan dasar negara, UUD, dan mempersiapkan kemerdekaan.</p>
+                    <ul>
+                        <li>Pembentukan BPUPKI (1 Maret 1945) — perumusan dasar negara.</li>
+                        <li>Pidato Soekarno 1 Juni 1945 — kelahiran Pancasila.</li>
+                        <li>PPKI (7 Agustus 1945) — pengesahan UUD, pemilihan Presiden dan Wakil.</li>
+                    </ul>
+
+                    <div class="video-thumbnail" data-video-id="5gY4oHZ9H1Q">
+                        <img src="https://img.youtube.com/vi/5gY4oHZ9H1Q/maxresdefault.jpg" alt="Sidang BPUPKI & PPKI">
+                        <div class="play-button"><i class="fas fa-play"></i></div>
+                    </div>
+                    <div class="video-container"></div>
+
+                    <button class="summary-button" data-modal="modal2"><i class="fas fa-clipboard-list"></i> Ringkasan Video</button>
+                </div>
+                <div class="card-footer">
+                    <a href="#" class="read-more" data-target="sidang">Pelajari lebih lanjut <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+
+            <div class="content-card">
+                <div class="card-header">
+                    <h2>Rengasdengklok</h2>
+                    <div class="card-number">3</div>
+                </div>
+                <div class="card-body">
+                    <p>Peristiwa yang menunjukkan peran pemuda dalam mempercepat proklamasi kemerdekaan.</p>
+                    <ul>
+                        <li>16 Agustus 1945: golongan muda 'mengamankan' Soekarno-Hatta ke Rengasdengklok.</li>
+                        <li>Tujuan: tekan percepatan proklamasi tanpa intervensi Jepang.</li>
+                        <li>Berujung pada penyusunan dan pembacaan proklamasi 17 Agustus 1945.</li>
+                    </ul>
+
+                    <div class="video-thumbnail" data-video-id="m0CMGp5PAUQ">
+                        <img src="https://img.youtube.com/vi/m0CMGp5PAUQ/maxresdefault.jpg" alt="Rengasdengklok">
+                        <div class="play-button"><i class="fas fa-play"></i></div>
+                    </div>
+                    <div class="video-container"></div>
+
+                    <button class="summary-button" data-modal="modal3"><i class="fas fa-clipboard-list"></i> Ringkasan Video</button>
+                </div>
+                <div class="card-footer">
+                    <a href="#" class="read-more" data-target="rengasdengklok">Pelajari lebih lanjut <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Full detail section -->
+        <div class="detail-section" id="detail-section">
+            <h2>Detail Materi</h2>
+
+            <!-- Propaganda Jepang -->
+            <div id="propaganda" class="detail-content active">
+                <h3>Propaganda Jepang di Indonesia</h3>
+                <p>Propaganda Jepang memiliki beberapa tujuan: melemahkan pengaruh Barat, mendapatkan dukungan rakyat, dan memobilisasi sumber daya untuk perang Jepang. Strategi tersebut meliputi:</p>
+                <ul>
+                    <li><strong>Slogan 3A:</strong> "Nippon Pemimpin Asia", "Nippon Pelindung Asia", "Nippon Cahaya Asia" untuk menarik simpati.</li>
+                    <li><strong>Hakko Ichiu:</strong> Doktrin persatuan Asia di bawah Jepang, dipropagandakan sebagai pembebasan Asia dari kolonialisme Barat.</li>
+                    <li><strong>Pembentukan organisasi:</strong> PUTERA, Jawa Hokokai, Heiho, Romusha—untuk mengumpulkan tenaga dan pengaruh lokal.</li>
+                    <li><strong>Media:</strong> Radio, koran, bahan ajar sekolah dimanfaatkan untuk menyebar propaganda.</li>
+                    <li><strong>Janji Kemerdekaan:</strong> Janji-janji politik dibuat untuk meredam perlawanan dan merekrut dukungan.</li>
+                </ul>
+
+                <h3>Dampak bagi Indonesia</h3>
+                <ul>
+                    <li>Pembentukan elit dan organisasi politik lokal yang kemudian berperan dalam proses kemerdekaan.</li>
+                    <li>Pengorganisasian massa yang pada sisi lain mempermudah mobilisasi untuk kepentingan Jepang (mis. romusha).</li>
+                    <li>Pengalaman politik dan pendidikan yang membentuk tokoh-tokoh pergerakan nasional.</li>
+                </ul>
+            </div>
+
+            <!-- Sidang BPUPKI & PPKI -->
+            <div id="sidang" class="detail-content">
+                <h3>Sidang BPUPKI dan PPKI</h3>
+                <p>BPUPKI dan PPKI adalah dua badan penting dalam proses perumusan kemerdekaan Indonesia.</p>
+
+                <h4>BPUPKI (Badan Penyelidik Usaha-usaha Persiapan Kemerdekaan Indonesia)</h4>
+                <p>Dibentuk 1 Maret 1945 oleh pemerintahan Jepang dengan tujuan menyelidiki persiapan kemerdekaan. Sidang pertama berlangsung 29 Mei - 1 Juni 1945.</p>
+                <ul>
+                    <li><strong>29 Mei 1945:</strong> Muhammad Yamin mengusulkan lima dasar negara.</li>
+                    <li><strong>31 Mei 1945:</strong> Prof. Dr. Soepomo mengusulkan bentuk negara integralistik.</li>
+                    <li><strong>1 Juni 1945:</strong> Soekarno menyampaikan pidato yang kemudian dikenal sebagai Lahirnya Pancasila.</li>
+                </ul>
+
+                <h4>PPKI (Panitia Persiapan Kemerdekaan Indonesia)</h4>
+                <p>Dibentuk 7 Agustus 1945 untuk menindaklanjuti kerja BPUPKI. Tugasnya: menyahkan UUD, memilih kepala negara, dan menyusun struktur pemerintahan awal.</p>
+                <ul>
+                    <li><strong>18 Agustus 1945:</strong> Mengesahkan UUD 1945 dan memilih Soekarno-Hatta sebagai Presiden dan Wakil Presiden.</li>
+                    <li>Menetapkan kementerian, komite nasional, dan struktur pemerintahan awal.</li>
+                </ul>
+            </div>
+
+            <!-- Rengasdengklok -->
+            <div id="rengasdengklok" class="detail-content">
+                <h3>Peristiwa Rengasdengklok (16 Agustus 1945)</h3>
+                <p>Rengasdengklok adalah peristiwa dimana golongan muda "mengamankan" Soekarno dan Hatta ke daerah Rengasdengklok untuk menjauhkan mereka dari pengaruh Jepang dan mendesak proklamasi cepat.</p>
+                <ul>
+                    <li><strong>Pihak terlibat:</strong> Golongan muda termasuk Sukarni, Wikana, Chairul Saleh, dan lainnya.</li>
+                    <li><strong>Tujuan:</strong> Memaksa percepatan proklamasi kemerdekaan tanpa campur tangan Jepang.</li>
+                    <li><strong>Hasil:</strong> Soekarno-Hatta kembali ke Jakarta, proklamasi disusun dan dibacakan 17 Agustus 1945.</li>
+                </ul>
+            </div>
+
+            <!-- Proklamasi -->
+            <div id="proklamasi" class="detail-content">
+                <h3>Naskah dan Proses Proklamasi (17 Agustus 1945)</h3>
+                <p>Naskah proklamasi dirumuskan dini hari 17 Agustus 1945 di rumah Laksamana Tadashi Maeda. Konsepnya disusun oleh Soekarno, didiktekan oleh Hatta, dan diketik oleh Sayuti Melik.</p>
+
+                <div style="background:#f9f9f9;padding:16px;border-left:4px solid var(--merah);margin:12px 0;">
+                    <h4 style="text-align:center;color:var(--merah)">Teks Proklamasi</h4>
+                    <p style="text-align:center;font-style:italic;margin-top:8px;">
+                        Kami bangsa Indonesia dengan ini menyatakan kemerdekaan Indonesia.
+                    </p>
+                    <p style="text-align:center;font-style:italic;margin-top:8px;">
+                        Hal-hal yang mengenai pemindahan kekuasaan dan lain-lain diselenggarakan dengan cara seksama dan dalam tempo yang sesingkat-singkatnya.
+                    </p>
+                    <p style="text-align:right;margin-top:12px;">
+                        Jakarta, hari 17 bulan 8 tahun '05<br>
+                        Atas nama bangsa Indonesia<br>
+                        <strong>Soekarno – Hatta</strong>
+                    </p>
+                </div>
+
+                <h4>Proses Singkat Penyusunan</h4>
+                <ul>
+                    <li>Diskusi di rumah Laksamana Maeda, Jalan Imam Bonjol No. 1.</li>
+                    <li>Soekarno menulis naskah, Hatta mengoreksi dan mendikte, Sayuti Melik mengetik.</li>
+                    <li>Pembacaan di Jalan Pegangsaan Timur No. 56, Jakarta, pukul 10.00 WIB.</li>
+                    <li>Bendera Sang Saka Merah Putih dijahit oleh Fatmawati dan dikibarkan pada momen pembacaan.</li>
+                </ul>
+            </div>
+
+            <!-- Arti Kemerdekaan -->
+            <div id="kemerdekaan" class="detail-content">
+                <h3>Arti Penting Kemerdekaan</h3>
+                <p>Kemerdekaan bukan sekadar bebas dari penjajahan, tetapi juga tanda kedaulatan, martabat, dan hak untuk menentukan nasib bangsa.</p>
+                <ul>
+                    <li><strong>Kebebasan Politik:</strong> Menetapkan pemerintahan sendiri.</li>
+                    <li><strong>Kedaulatan Ekonomi:</strong> Mengelola sumber daya untuk kesejahteraan rakyat.</li>
+                    <li><strong>Pendidikan & Budaya:</strong> Menetapkan sistem pendidikan dan kebijakan budaya nasional.</li>
+                    <li><strong>Tantangan:</strong> Membangun institusi, menjaga persatuan, dan menghadapi agresi Belanda pasca-1945.</li>
+                </ul>
+            </div>
+
+            <!-- Timeline -->
+            <div id="timeline" class="detail-content">
+                <h3>Timeline Peristiwa Penting Menuju Kemerdekaan</h3>
+                <p>Klik pada setiap item untuk melihat informasi lengkap.</p>
+
+                <div class="timeline" id="timeline-list">
+                    <!-- Item 1 -->
+                    <div class="timeline-item">
+                        <div class="timeline-content" data-modal="modal6">
+                            <div class="timeline-date">1 Maret 1945</div>
+                            <h4>Pembentukan BPUPKI</h4>
+                            <p>Jepang membentuk BPUPKI untuk menyelidiki persiapan kemerdekaan Indonesia.</p>
+                        </div>
+                        <div class="timeline-dot"></div>
+                    </div>
+
+                    <!-- Item 2 -->
+                    <div class="timeline-item">
+                        <div class="timeline-content" data-modal="modal7">
+                            <div class="timeline-date">29 Mei - 1 Juni 1945</div>
+                            <h4>Sidang Pertama BPUPKI</h4>
+                            <p>Soekarno menyampaikan gagasan Pancasila pada 1 Juni 1945.</p>
+                        </div>
+                        <div class="timeline-dot"></div>
+                    </div>
+
+                    <!-- Item 3 -->
+                    <div class="timeline-item">
+                        <div class="timeline-content" data-modal="modal8">
+                            <div class="timeline-date">10-17 Juli 1945</div>
+                            <h4>Sidang Kedua BPUPKI</h4>
+                            <p>Membahas rancangan UUD dan bentuk negara.</p>
+                        </div>
+                        <div class="timeline-dot"></div>
+                    </div>
+
+                    <!-- Item 4 -->
+                    <div class="timeline-item">
+                        <div class="timeline-content" data-modal="modal9">
+                            <div class="timeline-date">7 Agustus 1945</div>
+                            <h4>Pembentukan PPKI</h4>
+                            <p>PPKI dibentuk untuk menindaklanjuti hasil BPUPKI.</p>
+                        </div>
+                        <div class="timeline-dot"></div>
+                    </div>
+
+                    <!-- Item 5 -->
+                    <div class="timeline-item">
+                        <div class="timeline-content" data-modal="modal10">
+                            <div class="timeline-date">15 Agustus 1945</div>
+                            <h4>Jepang Menyerah</h4>
+                            <p>Penyerahan tanpa syarat Jepang kepada Sekutu—membuka peluang proklamasi.</p>
+                        </div>
+                        <div class="timeline-dot"></div>
+                    </div>
+
+                    <!-- Item 6 -->
+                    <div class="timeline-item">
+                        <div class="timeline-content" data-modal="modal11">
+                            <div class="timeline-date">16 Agustus 1945</div>
+                            <h4>Rengasdengklok</h4>
+                            <p>Golongan muda mengamankan Soekarno-Hatta untuk mempercepat proklamasi.</p>
+                        </div>
+                        <div class="timeline-dot"></div>
+                    </div>
+
+                    <!-- Item 7 -->
+                    <div class="timeline-item">
+                        <div class="timeline-content" data-modal="modal12">
+                            <div class="timeline-date">17 Agustus 1945</div>
+                            <h4>Proklamasi Kemerdekaan</h4>
+                            <p>Pembacaan teks proklamasi oleh Soekarno di Jalan Pegangsaan Timur.</p>
+                        </div>
+                        <div class="timeline-dot"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Map -->
+            <div id="peta" class="detail-content">
+                <h3>Peta Lokasi Sejarah</h3>
+                <p>Peta menampilkan lokasi-lokasi penting seperti Rengasdengklok, Jakarta, Yogyakarta, dan Bandung.</p>
+                <div id="history-map"></div>
+            </div>
+
+            <!-- Galeri -->
+            <div id="galeri" class="detail-content">
+                <h3>Galeri Kemerdekaan Indonesia</h3>
+                <p>Kumpulan foto-foto perayaan kemerdekaan.</p>
+
+                <div class="galeri-grid">
+                    <img src="agustusan01.jpg" alt="Perayaan 17 Agustus 1945" data-full="agustusan01.jpg">
+                   <img src="agustusan02.jpeg" alt="Perayaan 17 Agustus 1945" data-full="agustusan02.jpeg">
+                   <img src="agustusan03.jpeg" alt="Perayaan 17 Agustus 1945" data-full="agustusan03.jpeg">
+                   <img src="agustusan04.jpeg" alt="Perayaan 17 Agustus 1945" data-full="agustusan04.jpeg">
+                </div>
+            </div>
+
+            <!-- Anggota -->
+            <div id="anggota" class="detail-content">
+                <h3>Anggota Tim / Kontributor</h3>
+                <div class="anggota-grid">
+                    <div class="anggota-card">
+                        <div class="anggota-avatar">P</div>
+                        <div class="anggota-nama">Pradipta</div>
+                    </div>
+                    <div class="anggota-card">
+                        <div class="anggota-avatar">R</div>
+                        <div class="anggota-nama">Rafli</div>
+                    </div>
+                    <div class="anggota-card">
+                        <div class="anggota-avatar">F</div>
+                        <div class="anggota-nama">Fathin</div>
+                    </div>
+                    <div class="anggota-card">
+                        <div class="anggota-avatar">Z</div>
+                        <div class="anggota-nama">Zidny</div>
+                    </div>
+                    <div class="anggota-card">
+                        <div class="anggota-avatar">Z</div>
+                        <div class="anggota-nama">Rizki M</div>
+                    </div>
+                </div>
+
+                <div style="margin-top:14px;display:flex;justify-content:flex-end">
+                    <button class="summary-button" onclick="showContent('faq')">Lanjut ke Tanya Jawab</button>
+                </div>
+            </div>
+
+            <!-- FAQ -->
+            <div id="faq" class="detail-content">
+                <h3>Tanya Jawab (FAQ)</h3>
+
+                <div class="faq-search">
+                    <i class="fas fa-search"></i>
+                    <input id="faqSearch" type="text" placeholder="Cari pertanyaan..." />
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">Apa tujuan utama propaganda Jepang di Indonesia? <i class="fas fa-chevron-down"></i></div>
+                    <div class="faq-answer"><p>Tujuan utama adalah mendapatkan dukungan rakyat, tenaga kerja dan sumber daya untuk mendukung upaya perang Jepang, serta mengurangi pengaruh negara-negara Barat.</p></div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">Apa saja organisasi yang dibentuk Jepang di Indonesia? <i class="fas fa-chevron-down"></i></div>
+                    <div class="faq-answer"><p>Organisasi seperti PUTERA, Jawa Hokokai, Heiho, Romusha, dan organisasi massa lainnya untuk memobilisasi rakyat.</p></div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">Mengapa Soekarno menyampaikan pidato 1 Juni 1945 penting? <i class="fas fa-chevron-down"></i></div>
+                    <div class="faq-answer"><p>Pidato itu memuat gagasan awal Pancasila—lima asas dasar negara yang kemudian menjadi dasar konstitusional Indonesia.</p></div>
+                </div>
+
+                <div class="faq-item">
+                    <div class="faq-question">Siapa yang mengetik naskah proklamasi? <i class="fas fa-chevron-down"></i></div>
+                    <div class="faq-answer"><p>Naskah proklamasi diketik oleh Sayuti Melik setelah konsepnya dibuat oleh Soekarno dan Hatta.</p></div>
+                </div>
+
+                <div style="margin-top:12px;display:flex;justify-content:flex-end">
+                    <button class="summary-button" onclick="showContent('propaganda')">Kembali ke Propaganda</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal templates (ringkasan video + timeline details) -->
+    <div id="modal1" class="modal" aria-hidden="true">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modal1-title">
+            <div class="modal-header">
+                <h2 id="modal1-title">Ringkasan Video: Propaganda Jepang</h2>
+                <span class="close-modal" data-close>&times;</span>
+            </div>
+            <div class="modal-body">
+                <h3>Poin-Poin Penting</h3>
+                <ul>
+                    <li>Strategi propaganda: 3A, Hakko Ichiu, organisasi massal.</li>
+                    <li>Media yang dipakai: radio, koran, sekolah.</li>
+                    <li>Tujuan jangka pendek: dukungan sumber daya dan tenaga lokal.</li>
+                    <li>Akibatnya: muncul pengalaman organisasi dan pemimpin yang kelak berperan dalam kemerdekaan.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal2" class="modal" aria-hidden="true">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modal2-title">
+            <div class="modal-header">
+                <h2 id="modal2-title">Ringkasan Video: Sidang BPUPKI & PPKI</h2>
+                <span class="close-modal" data-close>&times;</span>
+            </div>
+            <div class="modal-body">
+                <h3>Poin-Poin Penting</h3>
+                <ul>
+                    <li>BPUPKI: forum perumusan dasar negara (29 Mei - 1 Juni 1945).</li>
+                    <li>Soekarno menyampaikan gagasan Pancasila (1 Juni 1945).</li>
+                    <li>PPKI: mengesahkan UUD 1945 dan memilih pemerintahan awal (18 Agustus 1945).</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal3" class="modal" aria-hidden="true">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modal3-title">
+            <div class="modal-header">
+                <h2 id="modal3-title">Ringkasan Video: Rengasdengklok</h2>
+                <span class="close-modal" data-close>&times;</span>
+            </div>
+            <div class="modal-body">
+                <h3>Poin-Poin Penting</h3>
+                <ul>
+                    <li>Terjadi 16 Agustus 1945, digagas golongan muda.</li>
+                    <li>Tujuan: memastikan proklamasi dilaksanakan segera.</li>
+                    <li>Hasil: mempercepat proses menyebabkan proklamasi 17 Agustus 1945.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Timeline modals -->
+    <div id="modal6" class="modal" aria-hidden="true">
+        <div class="modal-content"><div class="modal-header"><h2>Pembentukan BPUPKI (1 Maret 1945)</h2><span class="close-modal" data-close>&times;</span></div><div class="modal-body"><p>BPUPKI dibentuk oleh pemerintahan Jepang untuk menyelidiki persiapan kemerdekaan; memiliki peran besar dalam merumuskan dasar negara dan rancangan UUD.</p></div></div>
+    </div>
+
+    <div id="modal7" class="modal" aria-hidden="true">
+        <div class="modal-content"><div class="modal-header"><h2>Sidang Pertama BPUPKI (29 Mei - 1 Juni 1945)</h2><span class="close-modal" data-close>&times;</span></div><div class="modal-body"><p>Pada 1 Juni 1945 Soekarno menyampaikan pidato yang menjadi cikal-bakal Pancasila; meeting ini mendiskusikan dasar negara dan prinsip negara masa depan Indonesia.</p></div></div>
+    </div>
+
+    <div id="modal8" class="modal" aria-hidden="true">
+        <div class="modal-content"><div class="modal-header"><h2>Sidang Kedua BPUPKI (10-17 Juli 1945)</h2><span class="close-modal" data-close>&times;</span></div><div class="modal-body"><p>Sidang kedua membahas rancangan UUD dan detail bentuk negara, termasuk pembentukan panitia perancang UUD.</p></div></div>
+    </div>
+
+    <div id="modal9" class="modal" aria-hidden="true">
+        <div class="modal-content"><div class="modal-header"><h2>Pembentukan PPKI (7 Agustus 1945)</h2><span class="close-modal" data-close>&times;</span></div><div class="modal-body"><p>PPKI merupakan lanjutan dari BPUPKI yang bertugas mempersiapkan pelaksanaan kemerdekaan; keanggotaannya lebih representatif untuk segera menyiapkan pemerintahan.</p></div></div>
+    </div>
+
+    <div id="modal10" class="modal" aria-hidden="true">
+        <div class="modal-content"><div class="modal-header"><h2>Jepang Menyerah (15 Agustus 1945)</h2><span class="close-modal" data-close>&times;</span></div><div class="modal-body"><p>Berita menyerahnya Jepang membuka kesempatan bagi para tokoh nasional untuk segera memproklamasikan kemerdekaan Indonesia.</p></div></div>
+    </div>
+
+    <div id="modal11" class="modal" aria-hidden="true">
+        <div class="modal-content"><div class="modal-header"><h2>Peristiwa Rengasdengklok (16 Agustus 1945)</h2><span class="close-modal" data-close>&times;</span></div><div class="modal-body"><p>Golongan muda membawa Soekarno dan Hatta untuk memastikan mereka tidak berada di bawah pengaruh Jepang dan untuk mendesak proklamasi.</p></div></div>
+    </div>
+
+    <div id="modal12" class="modal" aria-hidden="true">
+        <div class="modal-content"><div class="modal-header"><h2>Proklamasi Kemerdekaan (17 Agustus 1945)</h2><span class="close-modal" data-close>&times;</span></div><div class="modal-body"><p>Pembacaan naskah proklamasi oleh Soekarno merupakan puncak perjuangan kemerdekaan Indonesia; naskah ini sederhana namun sangat bermakna.</p></div></div>
+    </div>
+
+    <!-- Image modal for gallery -->
+    <div id="imgModal" class="modal" aria-hidden="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="imgModalTitle">Gambar</h2>
+                <span class="close-modal" data-close>&times;</span>
+            </div>
+            <div class="modal-body" id="imgModalBody" style="display:flex;align-items:center;justify-content:center;padding:16px">
+                <img id="imgModalImg" class="img-large" src="" alt="Gambar besar">
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts: Leaflet + main JS -->
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script>
+        // ---------------------------
+        // Inisialisasi peta (Leaflet)
+        // ---------------------------
+        function initMap(){
+            var map = L.map('history-map').setView([-2.5489,118.0149],5);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+                attribution:'&copy; OpenStreetMap contributors'
+            }).addTo(map);
+
+            var locations = [
+                {latlng:[-6.4025,106.7942], title:"Rengasdengklok", description:"Tempat Soekarno-Hatta 'diamankan' golongan muda sebelum proklamasi"},
+                {latlng:[-6.2088,106.8456], title:"Jakarta (Pegangsaan)", description:"Lokasi pembacaan proklamasi kemerdekaan Indonesia"},
+                {latlng:[-6.9147,107.6098], title:"Bandung", description:"Pusat pergerakan pemuda & intelektual masa penjajahan"},
+                {latlng:[-7.7971,110.3688], title:"Yogyakarta", description:"Ibukota selama revolusi fisik 1946-1949"},
+                {latlng:[-6.5950,106.8166], title:"Bogor", description:"Kawasan istana, peristiwa dan pertemuan penting"}
+            ];
+
+            locations.forEach(function(loc){
+                var marker = L.marker(loc.latlng).addTo(map);
+                marker.bindPopup("<b>"+loc.title+"</b><br>"+loc.description);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function(){
+            // init map
+            try { initMap(); } catch(e){ console.warn('Leaflet mungkin belum termuat atau ada error:', e); }
+
+            // Sidebar link click
+            document.querySelectorAll('.sidebar-nav a').forEach(link=>{
+                link.addEventListener('click', function(e){
+                    e.preventDefault();
+                    // manage active class
+                    document.querySelectorAll('.sidebar-nav a').forEach(a=>a.classList.remove('active'));
+                    this.classList.add('active');
+
+                    // show content
+                    var target = this.getAttribute('data-target');
+                    if(!target) return;
+                    showContent(target);
+                });
+            });
+
+            // Read-more links
+            document.querySelectorAll('.read-more').forEach(a=>{
+                a.addEventListener('click', function(e){
+                    e.preventDefault();
+                    var target=this.getAttribute('data-target');
+                    if(!target) return;
+                    // set sidebar active
+                    document.querySelectorAll('.sidebar-nav a').forEach(link=>{ link.classList.remove('active'); if(link.getAttribute('data-target')===target) link.classList.add('active'); });
+                    showContent(target);
+                    document.querySelector('#detail-section').scrollIntoView({behavior:'smooth'});
+                });
+            });
+
+            // showContent function
+            window.showContent = function(target){
+                document.querySelectorAll('.detail-content').forEach(d=>d.classList.remove('active'));
+                var el = document.getElementById(target);
+                if(el) el.classList.add('active');
+                // scroll detail into view
+                document.querySelector('#detail-section').scrollIntoView({behavior:'smooth'});
+            };
+
+            // Video thumbnails
+            document.querySelectorAll('.video-thumbnail').forEach(thumb=>{
+                thumb.addEventListener('click', function(){
+                    var videoId = this.dataset.videoId;
+                    if(!videoId) return;
+                    // find the next sibling .video-container
+                    var container = this.nextElementSibling;
+                    if(!container || !container.classList.contains('video-container')) return;
+                    // toggle
+                    if(container.classList.contains('active')){
+                        container.innerHTML = '';
+                        container.classList.remove('active');
+                    } else {
+                        container.innerHTML = '<iframe src="https://www.youtube.com/embed/' + encodeURIComponent(videoId) + '?rel=0&autoplay=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+                        container.classList.add('active');
+                        container.scrollIntoView({behavior:'smooth'});
+                    }
+                });
+            });
+
+            // Summary modal openers
+            document.querySelectorAll('.summary-button').forEach(btn=>{
+                btn.addEventListener('click', function(){
+                    var id = this.dataset.modal || 'modal1';
+                    openModalById(id);
+                });
+            });
+
+            // Timeline item clicks open modal
+            document.querySelectorAll('.timeline-content').forEach(item=>{
+                item.addEventListener('click', function(){
+                    var id = this.dataset.modal;
+                    if(id) openModalById(id);
+                });
+            });
+
+            // Modal close handling (global)
+            document.querySelectorAll('[data-close]').forEach(btn=>{
+                btn.addEventListener('click', function(){
+                    closeParentModal(this);
+                });
+            });
+
+            // Click outside modal content to close
+            document.querySelectorAll('.modal').forEach(m=>{
+                m.addEventListener('click', function(e){
+                    if(e.target === m) closeModal(m);
+                });
+            });
+
+            // FAQ toggles
+            document.querySelectorAll('.faq-question').forEach(q=>{
+                q.addEventListener('click', function(){
+                    var parent = this.parentElement;
+                    parent.classList.toggle('active');
+                    // rotate icon
+                    var icon = this.querySelector('i');
+                    if(icon) icon.style.transform = parent.classList.contains('active') ? 'rotate(180deg)' : '';
+                });
+            });
+
+            // FAQ search
+            var faqSearch = document.getElementById('faqSearch');
+            if(faqSearch){
+                faqSearch.addEventListener('input', function(){
+                    var q = this.value.trim().toLowerCase();
+                    document.querySelectorAll('.faq-item').forEach(item=>{
+                        var text = item.textContent.toLowerCase();
+                        if(!q || text.includes(q)) item.style.display = '';
+                        else item.style.display = 'none';
+                    });
+                });
+            }
+
+            // Global search (simple, highlight matching detail sections)
+            var globalSearch = document.getElementById('globalSearch');
+            if(globalSearch){
+                globalSearch.addEventListener('keydown', function(e){
+                    if(e.key === 'Enter'){
+                        var q = this.value.trim().toLowerCase();
+                        if(!q) return;
+                        // find first detail-content containing the query
+                        var found = null;
+                        document.querySelectorAll('.detail-content').forEach(sec=>{
+                            if(found) return;
+                            if(sec.textContent.toLowerCase().includes(q)) found = sec;
+                        });
+                        if(found){
+                            // activate corresponding section
+                            document.querySelectorAll('.detail-content').forEach(d=>d.classList.remove('active'));
+                            found.classList.add('active');
+                            // update sidebar active if matching link exists
+                            var id = found.id;
+                            document.querySelectorAll('.sidebar-nav a').forEach(a=>a.classList.toggle('active', a.getAttribute('data-target')===id));
+                            found.scrollIntoView({behavior:'smooth'});
+                        } else {
+                            alert('Tidak ditemukan: "'+q+'". Coba kata kunci lain.');
+                        }
+                    }
+                });
+            }
+
+            // Gallery image click => open modal
+            document.querySelectorAll('.galeri-grid img').forEach(img=>{
+                img.addEventListener('click', function(){
+                    var src = this.dataset.full || this.src;
+                    openImageModal(src, this.alt || 'Gambar');
+                });
+            });
+
+            // Image modal close (also attached above with data-close)
+            document.querySelectorAll('.modal .close-modal').forEach(btn=>{
+                btn.addEventListener('click', function(){ closeParentModal(this); });
+            });
+        });
+
+        // -------------------------
+        // Modal helper functions
+        // -------------------------
+        function openModalById(id){
+            var m = document.getElementById(id);
+            if(!m) return;
+            m.classList.add('active');
+            m.setAttribute('aria-hidden','false');
+        }
+        function closeModal(m){
+            m.classList.remove('active');
+            m.setAttribute('aria-hidden','true');
+            // if contains iframe, stop playing
+            var iframe = m.querySelector('iframe');
+            if(iframe) iframe.src = iframe.src; // stop playback by reassign
+        }
+        function closeParentModal(el){
+            var m = el.closest('.modal');
+            if(m) closeModal(m);
+        }
+
+        // -------------------------
+        // Image modal functions
+        // -------------------------
+        function openImageModal(src, title){
+            var modal = document.getElementById('imgModal');
+            var img = document.getElementById('imgModalImg');
+            var t = document.getElementById('imgModalTitle');
+            img.src = src;
+            t.textContent = title;
+            modal.classList.add('active');
+            modal.setAttribute('aria-hidden','false');
+        }
+
+        // close when clicking close or backdrop handled earlier
+    </script>
+</body>
+</html>
